@@ -18,7 +18,7 @@ Please delete options that are not relevant.
 Describe how you verified the change and in what environment.
 
 - [ ] `ansible-lint playbooks/` passes with the repository profile
-- [ ] `pre-commit run --all-files` passes
+- [ ] `prek run --all-files` passes
 - [ ] Ran against a target host: `ansible-playbook <playbook>.yml --limit <host> --start-at-task ...`
 - [ ] Only ran `ansible-playbook ... --syntax-check` (playbook can't be run in CI)
 

@@ -2,22 +2,23 @@
 
 Thank you for considering a contribution to **Ansible Env Setup**.
 
-## Development environment
+## Development setup
 
-The project uses a local Python virtual environment plus `pre-commit`.
+Use Python 3.12 or newer, matching the selected Ansible Core build. Keep tools and project dependencies inside a virtual
+environment; this avoids system Python installation restrictions.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -U pip
-.venv/bin/pip install -r requirements.txt     # points-based, pinned in requirements.txt
-
-# install the git hooks
-.venv/bin/pip install pre-commit
-pre-commit install
+source .venv/bin/activate
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements-dev.txt
+uv pip install -r requirements.txt
+ansible-galaxy collection install -r requirements.yml
+prek install
 ```
 
-`requirements.txt` is pinned and must stay in sync with the versions used in [`.pre-commit-config.yaml`](.pre-commit-config.yaml)
-(see the `ansible-lint` hook's `ansible-core` and `rev:` entries).
+The Ansible Core pull-request dependency is intentional: it supplies the Ubuntu 26.04 sudo-rs fix. Keep it until the fix is
+available in a released Ansible Core version.
 
 ## Repository conventions
 
@@ -52,7 +53,7 @@ Run the full local gate:
 ```bash
 .venv/bin/ansible-lint playbooks/
 .venv/bin/yamllint playbooks/ inventory/ .github/ .pre-commit-config.yaml
-.venv/bin/pre-commit run --all-files
+prek run --all-files
 ```
 
 and if you touched playbooks, at least a syntax/parse check:
@@ -77,7 +78,7 @@ A full runtime test can be done against this machine safely for the security bas
 Use the template in `.github/PULL_REQUEST_TEMPLATE.md`. In short:
 
 - Describe the change and why.
-- Run `ansible-lint` and `pre-commit` locally and confirm.
+- Run `ansible-lint` and `prek` locally and confirm.
 - Update the README flow/diagrams if the box table content changes.
 - Never include real secrets.
 

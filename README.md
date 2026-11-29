@@ -1,6 +1,6 @@
 # Ansible Env Setup
 
-[![Ansible Lint](https://github.com/MVladislav/ansible-env-setup/actions/workflows/ansible-lint.yml/badge.svg)](https://github.com/MVladislav/ansible-env-setup/actions/workflows/ansible-lint.yml)
+[![Quality checks](https://github.com/MVladislav/ansible-env-setup/actions/workflows/quality.yml/badge.svg)](https://github.com/MVladislav/ansible-env-setup/actions/workflows/quality.yml)
 
 Ansible playbook and role collection to install, configure and **harden Ubuntu** client devices and server instances with
 best-practice security defaults.
@@ -134,9 +134,13 @@ sudo apt install python3 python3-pip python3-venv libssl-dev sshpass
 git clone --recursive https://github.com/MVladislav/ansible-env-setup.git
 cd ansible-env-setup
 
-python3 -m venv .venv && source .venv/bin/activate
-python3 -m pip install ansible-core ansible-lint yamllint
-ansible-galaxy collection install --upgrade -r requirements.yml
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements-dev.txt
+uv pip install -r requirements.txt
+ansible-galaxy collection install -r requirements.yml
+prek install
 ```
 
 Update the role submodules with:
@@ -146,11 +150,10 @@ git submodule update --init --recursive        # initial clone
 git submodule update --recursive --remote      # update to latest
 ```
 
-### [Optional] Molecule for role tests
+### Role tests
 
-```sh
-python3 -m pip install molecule molecule-plugins[docker]
-```
+This is a playbook collection and has no collection-level Molecule scenario. Run Molecule from an individual role repository when
+changing that role.
 
 ## Quick start
 
@@ -344,17 +347,17 @@ config. To add a profile, copy an existing playbook (e.g. `playbook-client.yml`)
 
 ## Troubleshooting
 
-| Problem                                                     | Solution                                                                                       |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `provided hosts list is empty, only localhost is available` | no inventory found in `inventory/` - create your per-device file first                         |
-| Playbook runs against **all** devices instead of one        | add `--limit <host>` to the command                                                            |
-| CIS / hardening silently skipped when using `-i`            | a `-i` argument replaces the configured inventory - pass `inventory/inventory-default.yml` too |
-| SSH connection fails on a fresh device (`-k` ignored)       | the device has no `python3` yet - `pre-tasks.yml` installs it, this is normal on the first run |
-| Connection reset / no host key after reboot                 | the security playbook reboots the device at the end - wait and rerun                           |
-| Playbook skips CIS hardening                                | `pl_a_cis_setup` is not set - it defaults to `true` via `inventory-default.yml`                |
-| New role added, playbook not found                          | `git submodule update --init --recursive` was not run after cloning                            |
-| Host key changed after reinstall                            | `host_key_checking` is disabled in `ansible.cfg`; verify manually if you expect MITM risk      |
-| More than one user or a user without sudo needed            | extend `pl_a_clients` in the per-device inventory (see `pre-tasks.yml`)                        |
+| Problem                                                     | Solution                                                                                        |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `provided hosts list is empty, only localhost is available` | no inventory found in `inventory/` - create your per-device file first                          |
+| Playbook runs against **all** devices instead of one        | add `--limit <host>` to the command                                                             |
+| CIS / hardening silently skipped when using `-i`            | a `-i` argument replaces the configured inventory - pass `inventory/inventory-default.yml` too  |
+| SSH connection fails on a fresh device (`-k` ignored)       | the device has no `python3` yet - `pre-tasks.yml` installs it, this is normal on the first run  |
+| Connection reset / no host key after reboot                 | the security playbook reboots the device at the end - wait and rerun                            |
+| Playbook skips CIS hardening                                | `pl_a_cis_setup` is not set - it defaults to `true` via `inventory-default.yml`                 |
+| New role added, playbook not found                          | `git submodule update --init --recursive` was not run after cloning                             |
+| Host key changed after reinstall                            | Verify the new host key out-of-band, then update `known_hosts`; host key checking stays enabled |
+| More than one user or a user without sudo needed            | extend `pl_a_clients` in the per-device inventory (see `pre-tasks.yml`)                         |
 
 ## Security
 

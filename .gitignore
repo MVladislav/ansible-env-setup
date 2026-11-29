@@ -29,6 +29,7 @@
 # ADD more
 !.ansible-lint
 !requirements.txt
+!requirements-dev.txt
 !requirements.yml
 
 !inventory/
