@@ -32,7 +32,6 @@
         snap_btop: true
         # OTHER --------------------------------
         inst_git_conf: true
-        inst_fonts: true
 
 # ------------------------------------------------------------------------------
 - name: Client installer
@@ -43,7 +42,6 @@
     ### -------------------------
     - role: ansible-install-client
       clients: "{{ pl_a_clients }}"
-      install_client_service_name: "{{ pl_a_service_name }}"
       install_client_distribution_key_use_modern_sources: "{{ pl_a_apt_modern_src | default(false)}}"
       install_client_config:
         # GNOME ---------------------------------
@@ -51,9 +49,6 @@
         gnome_gui_setup_overlay: true
         gnome_terminal_setup_overlay: true
         # APT -----------------------------------
-        # apt_base: true
-        # apt_auth_priv: true
-        apt_snap: true
         apt_flatpak: true
         # DPKG ----------------------------------
         dpkg_veracrypt: true
@@ -72,4 +67,5 @@
         # flatpak_flatseal: true
         flatpak_showtime: true
         # OTHER -------------------------------
+        inst_fonts: true
         firefox_setup: true
